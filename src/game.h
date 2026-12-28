@@ -39,7 +39,7 @@ inline Color mixc(Color a, Color b, float t) { auto f = [&](int x, int y) { retu
 enum Action { A_LEFT, A_RIGHT, A_JUMP, A_CROUCH, A_SPRINT, A_SHOOT, A_FOCUS, A_RELOAD, A_INTERACT, A_BULLET, A_SHOVE, A_PAUSE, A_COUNT };
 extern const char* actionNames[A_COUNT];
 struct Settings {
-    int resIdx = 2, fullscreen = 0, vsync = 1, quality = 2, internalIdx = 2, pixelSize = 1, pixelIntensity = 80, pixelOn = 1, nearest = 1, crt = 0, fx = 2;
+    int resIdx = 2, fullscreen = 1, vsync = 1, quality = 2, internalIdx = 2, pixelSize = 1, pixelIntensity = 80, pixelOn = 1, nearest = 1, crt = 0, fx = 2;
     int volMaster = 80, volMusic = 70, volSfx = 85, volVoice = 80, volAmb = 70, sens = 100, shake = 1, blood = 1;
     int subtitles = 1, bigText = 0, contrastOutline = 0, aimAssist = 0, reduceFlash = 0, assist = 0; // accessibility
     int keys[A_COUNT];
@@ -53,7 +53,7 @@ void loadSettings(); void saveSettings(); void loadSave(); void writeSave(); str
 // ---------- input ----------
 struct Input { bool held[A_COUNT] = {}, pressed[A_COUNT] = {}; V2 aim = {0, 0}; };
 extern Input In;
-bool keyHeld(int code); bool keyPressed(int code); string keyName(int code);
+bool keyHeld(int code); bool keyPressed(int code); string keyName(int code); string moveHint();
 
 // ---------- physics categories ----------
 enum : uint64_t { C_WORLD = 1, C_PLAT = 2, C_PROP = 4, C_CHAR = 8, C_LIMP = 16, C_GLASS = 32, C_SHIELD = 64, C_DOOR = 128, C_THROWN = 256, C_CORPSE = 512 };

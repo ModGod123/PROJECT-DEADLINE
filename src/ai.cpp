@@ -14,7 +14,7 @@ static void locomote(Char& c, float vx, float dt) { // obstacle handling shared 
     float gy = groundAt(c.pos().x + s * 0.7f, c.pos().y); if (gy < c.groundY - 1.4f && p.pos().y > c.pos().y - 1) c.moveX = 0; if (c.st >= ST_CHASE) { float dy = p.groundY - c.groundY, dx = fabsf(p.pos().x - c.pos().x); if (dy > 0.6f && dx < 2.6f && dx > 0.3f && c.pose != P_CRAWL && p.grounded) jump(c, 6.2f); if (dy < -0.5f && c.onPlat) c.dropT = 0.3f; }
 }
 void aiUpdate(Char& c, float dt) {
-    Char& p = *W.pl(); if (c.scripted || c.kind == K_NPC) return; V2 d = p.pos() - c.pos(); float ax = fabsf(d.x), dist = len(d); c.stT += dt; c.atkCd -= dt;
+    Char& p = *W.pl(); if (c.scripted && c.hypno && c.hp < c.maxHp) { c.scripted = c.passive = false; c.st = ST_CHASE; c.goal = p.pos(); } if (c.scripted || c.kind == K_NPC) return; V2 d = p.pos() - c.pos(); float ax = fabsf(d.x), dist = len(d); c.stT += dt; c.atkCd -= dt;
     if (c.dormant) { c.down = true; c.downT = 99; if (dist < c.patrolB && fabsf(d.y) < 2.5f) { c.dormant = false; c.downT = 0.1f; groan(c, 0.9f); c.alertT = 1; } return; }
     if (c.down) { c.st = ST_DOWN; c.token = false; c.laser = 0; return; } if (c.st == ST_DOWN) setSt(c, ST_RECOVER); if (c.st == ST_RECOVER) { c.moveX = 0; if (c.rec > 0.95f) { setSt(c, ST_CHASE); c.atkCd = rnd(0.2f, 0.7f); } return; }
     if (c.passive) { c.moveX = 0; c.lookAng = 0.25f * sinf(W.time * 0.4f + c.walkSeed) - 0.2f; if (c.hp < c.maxHp) { for (auto& e : W.chars) if (e->passive && e->group == c.group) { e->passive = false; e->st = ST_CHASE; e->stT = 0; } } return; }

@@ -34,10 +34,11 @@ void main(){
  vec3 L=amb*ao+l*mix(1.0,ao,0.5);
  if(oc.g>0.5){ float lx=dot(texture(tl,uv+vec2(6.0*t.x*px,0)).rgb-texture(tl,uv-vec2(6.0*t.x*px,0)).rgb,vec3(1)); float ly=dot(texture(tl,uv+vec2(0,6.0*t.y*px)).rgb-texture(tl,uv-vec2(0,6.0*t.y*px)).rgb,vec3(1));
   vec2 g=vec2(lx,ly); float gl=length(g); if(gl>0.004){ vec2 q=uv+normalize(g)*t*px*1.5; if(texture(tocc,q).g<0.5) L+=l*1.3+amb*0.4; } }
+ float pk=max(L.r,max(L.g,L.b)); L*=1.0/(1.0+max(pk-0.75,0.0)*0.75); // soft shoulder keeps lamps from burning out
  float lum=max(max(L.r,L.g),max(L.b,0.0001));
  if(levels>0.0){ float q=floor(sqrt(lum)*levels+bay(gl_FragCoord.xy+cam)+0.5)/levels; L*=max(q*q,0.004)/lum; }
  vec3 c=mix(a.rgb*L,a.rgb*(1.0+0.35*a.a),a.a);
- if(fog.a>0.0){ vec2 w=(gl_FragCoord.xy+cam)/(px*42.0); float f=n(w+vec2(time*0.11,0.0))*0.6+n(w*2.3-vec2(time*0.17,time*0.05))*0.4; f=fog.a*(0.35+0.9*f); if(levels>0.0) f=floor(f*22.0+bay(gl_FragCoord.xy+cam)+0.5)/22.0; c=mix(c,fog.rgb*(amb*1.4+l*0.9),clamp(f,0.0,0.9)); }
+ if(fog.a>0.0){ vec2 w=(gl_FragCoord.xy+cam)/(px*42.0); float f=n(w+vec2(time*0.11,0.0))*0.6+n(w*2.3-vec2(time*0.17,time*0.05))*0.4; f=fog.a*(0.35+0.9*f)*(oc.g>0.5?0.4:1.0); if(levels>0.0) f=floor(f*22.0+bay(gl_FragCoord.xy+cam)+0.5)/22.0; c=mix(c,fog.rgb*(amb*1.4+l*0.9),clamp(f,0.0,0.9)); }
  o=vec4(c,a.a);} )";
 static const char* FS_HIST = R"(#version 330
 in vec2 fragTexCoord; uniform sampler2D texture0; uniform sampler2D prev; uniform vec2 res; uniform float k; out vec4 o;
@@ -99,7 +100,7 @@ void applyVideo() {
     if (S.vsync) SetWindowState(FLAG_VSYNC_HINT); else ClearWindowState(FLAG_VSYNC_HINT);
     int m = GetCurrentMonitor(), mw = GetMonitorWidth(m), mh = GetMonitorHeight(m); bool fs = IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
     if (S.fullscreen && !fs) ToggleBorderlessWindowed();
-    else if (!S.fullscreen) { if (fs) ToggleBorderlessWindowed(); int w = resW[S.resIdx], h = resH[S.resIdx]; if (mw > 0 && w > mw) { w = mw; h = mh; } if (w != GetScreenWidth() || h != GetScreenHeight()) { SetWindowSize(w, h); if (mw > 0) SetWindowPosition((mw - w) / 2, std::max(30, (mh - h) / 2)); } }
+    else if (!S.fullscreen) { if (fs) ToggleBorderlessWindowed(); int w = resW[S.resIdx], h = resH[S.resIdx]; if (mw > 0 && w > mw) { w = mw; h = mh; } if (w != GetScreenWidth() || h != GetScreenHeight()) { SetWindowSize(w, h); if (mw > 0) SetWindowPosition((mw - w) / 2, h < mh ? std::max(30, (mh - h) / 2) : 0); } }
     renderResize();
 }
 
@@ -144,7 +145,8 @@ void Q(const Xf& t, float x, float y, float w, float h, Color c) {
 }
 void WT(const char* s, float x, float y, float h, Color c, int align) {
     float px = h * PPM; int n = (int)strlen(s); if (!n) return;
-    if (px < 7) { float w = h * 0.55f * n; float x0 = align == 1 ? x - w / 2 : align == 2 ? x - w : x; float cx = x0; for (int i = 0; i < n;) { int j = i; while (j < n && s[j] != ' ') j++; if (j > i) R(cx, y + h * 0.25f, h * 0.5f * (j - i), h * 0.45f, c); cx += h * 0.55f * (j - i + 1); i = j + 1; } return; }
+    int fs = std::max(1, (int)roundf(px / 10)) * 10; bool fits = MeasureTextEx(GetFontDefault(), s, (float)fs, fs / 10.f).x <= px * 0.62f * n * 1.1f || n < 6;
+    if (px < 7 || !fits) { float w = h * 0.55f * n; float x0 = align == 1 ? x - w / 2 : align == 2 ? x - w : x; float cx = x0; for (int i = 0; i < n;) { int j = i; while (j < n && s[j] != ' ') j++; if (j > i) R(cx, y + h * 0.25f, h * 0.5f * (j - i), h * 0.45f, c); cx += h * 0.55f * (j - i + 1); i = j + 1; } return; }
     int sz = std::max(1, (int)roundf(px / 10)) * 10; int sp = sz / 10; Vector2 m = MeasureTextEx(GetFontDefault(), s, (float)sz, (float)sp); Vector2 q = w2p(v2(x, y)); float X = align == 1 ? q.x - m.x / 2 : align == 2 ? q.x - m.x : q.x;
     DrawTextEx(GetFontDefault(), s, {floorf(X), floorf(q.y - sz)}, (float)sz, (float)sp, c);
 }

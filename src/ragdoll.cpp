@@ -20,8 +20,8 @@ void setRagdollFilter(Char& c, bool limp) {
     c.legsSolid = limp;
     for (int i = 0; i < NPART; i++) {
         b2Filter f = b2Shape_GetFilter(c.shape[i]); bool leg = i >= THIGH0; f.categoryBits = limp ? C_LIMP : C_CHAR;
-        if (limp) f.maskBits = C_WORLD | C_PLAT | C_PROP | C_GLASS | C_DOOR | C_CHAR | C_LIMP; else if (leg) f.maskBits = c.ghostT > 0 ? 0 : C_PROP; else f.maskBits = C_WORLD | C_THROWN | C_GLASS | C_DOOR | ((i == CHEST || i == PELVIS) ? C_LIMP : 0);
-        if (c.pose == P_SIT && !limp) f.maskBits = C_WORLD;
+        if (limp) f.maskBits = C_WORLD | C_PLAT | C_PROP | C_GLASS | C_DOOR | C_CHAR | C_LIMP; else if (leg) f.maskBits = c.ghostT > 0 || i == THIGH0 || i == THIGH1 ? 0 : C_PROP; else f.maskBits = C_WORLD | C_THROWN | C_GLASS | C_DOOR | ((i == CHEST || i == PELVIS) ? C_LIMP : 0);
+        if ((c.pose == P_SIT || c.kind == K_NPC) && !limp) f.maskBits = C_WORLD;
         if (c.kind == K_BOSS && !limp) f.maskBits |= C_GLASS;
         b2Shape_SetFilter(c.shape[i], f); b2Shape_SetFriction(c.shape[i], limp ? 0.75f : 0.05f);
     }

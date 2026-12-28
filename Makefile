@@ -33,6 +33,8 @@ $(W)/rl_%.o: third_party/raylib_src/%.c | $(W)
 	$(WCC) -std=gnu99 $(OPT) $(RLF) $(INC) -c $< -o $@
 $(L) $(W):
 	mkdir -p $@
+test: all
+	@for s in 2 3 6 8; do xvfb-run -a build/linux/deadline --bot --norender --max 3000 --seed $$s 2>/dev/null | grep "CREDITS REACHED" || { echo "campaign $$s did not finish"; exit 1; }; done
 clean:
 	rm -rf build
-.PHONY: all windows clean
+.PHONY: all windows test clean

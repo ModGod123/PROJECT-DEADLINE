@@ -1,0 +1,12 @@
+has 0
+chapter 4
+cp 2
+mag 11
+reserve 68
+hp 65
+gun 1
+kills 87
+heads 53
+docs 2
+deaths 1
+time 845.638
