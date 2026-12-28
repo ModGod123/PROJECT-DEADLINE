@@ -123,6 +123,7 @@ void worldStep(float dt) {
         if (p.p1.p.y < W.bound0.y - 8) p.gone = true; }
     for (auto& p : W.props) if (p->gone && b2Body_IsValid(p->body)) { b2DestroyBody(p->body); p->body = b2_nullBodyId; }
     if (!W.chars.empty() && W.pl()->pos().y < W.bound0.y - 4) setPlaced(*W.pl(), W.cpPos.empty() ? v2(2, 0) : W.cpPos[std::min(W.cp, (int)W.cpPos.size() - 1)]); // safety net: never lose the player out of the level
+    for (auto& c : W.chars) if (c->kind != K_PLAYER && !c->dead && c->pos().y < W.bound0.y - 1) setPlaced(*c, v2(W.arenaB > W.arenaA ? clampf(c->pos().x, W.arenaA + 1, W.arenaB - 1) : W.pl()->pos().x, 0.05f)); // nobody an objective depends on may be lost
     // timers, triggers, group watches
     for (size_t i = 0; i < W.timers.size(); i++) W.timers[i].t -= dt; for (size_t i = 0; i < W.timers.size();) if (W.timers[i].t <= 0) { Fn f = W.timers[i].fn; W.timers.erase(W.timers.begin() + i); f(); } else i++;
     if (!W.chars.empty() && !cutActive() && !W.pl()->dead) { V2 p = W.pl()->pos(); for (size_t i = 0; i < W.trig.size(); i++) { Trigger& t = W.trig[i]; if (!t.done && p.x > t.x0 && p.x < t.x1 && p.y > t.y0 && p.y < t.y1) { t.done = true; Fn f = t.fn; f(); } } }
